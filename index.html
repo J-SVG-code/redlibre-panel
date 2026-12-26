@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>RedLibre · Panel Institucional Aislado</title>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --bg: #0b1422;
+      --surface: #132033;
+      --surface-2: #1b2d45;
+      --border: #2a3f5c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-dark: #0f766e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #22c55e;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .brand-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 12px var(--teal); }
+    .brand h1 { font-size: 20px; margin: 0; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; line-height: 1.45; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1828;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--teal); color: #042f2e; width: 100%; padding: 12px; font-size: 14px; margin-top: 14px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-slate { background: #334155; color: var(--text); }
+    .quick-logins { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .quick-logins p { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .err { color: #fca5a5; font-size: 12px; margin-top: 8px; }
+
+    /* App Shell */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .org-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .org-pc { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .org-bomberos { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .org-seguridad { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 18px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--teal); color: #042f2e; border-color: var(--teal); }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .stat .l { font-size: 11px; color: var(--muted); }
+    .stat .v { font-size: 24px; font-weight: 800; margin-top: 2px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .filters select { width: auto; min-width: 160px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .alert-card { border-left: 5px solid var(--red); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+    .alert-card.drill { border-left-color: var(--amber); }
+    .alert-card.attended { border-left-color: var(--green); opacity: 0.8; }
+    .alert-card.false_alarm { border-left-color: #64748b; opacity: 0.65; }
+    .alert-card.blocked { border-left-color: #991b1b; opacity: 0.6; }
+
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .msg { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .coords { font-size: 12px; color: var(--blue); }
+    .coords a { color: var(--blue); }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .badge-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-off { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .badge-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .notice {
+      background: #10243a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .empty { color: var(--muted); font-size: 13px; padding: 18px 0; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE ACCESO AISLADO -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>RedLibre · Panel Institucional</h1>
+      </div>
+      <p class="sub">
+        Acceso aislado para <strong>Protección Civil</strong>, <strong>Bomberos</strong> y <strong>Seguridad Ciudadana</strong>.
+        Cada organismo administra únicamente a su propio personal. Complemento al VEN 911.
+      </p>
+
+      <label for="loginUser">Correo institucional</label>
+      <input id="loginUser" placeholder="ej: pc@redlibre.demo o correo oficial" autocomplete="username" />
+
+      <label for="loginPass">Contraseña</label>
+      <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+
+      <div id="loginErr" class="err hidden"></div>
+      <button class="btn btn-primary" onclick="doLogin()">Ingresar al puesto de mando</button>
+
+      <div class="quick-logins">
+        <p>Acceso rápido (modo demostración local en este dispositivo):</p>
+        <div class="quick-grid">
+          <button class="btn btn-sm btn-amber" onclick="quickLogin('pc')">Protección Civil</button>
+          <button class="btn btn-sm btn-red" onclick="quickLogin('bomberos')">Bomberos</button>
+          <button class="btn btn-sm btn-slate" onclick="quickLogin('seguridad')">Seguridad</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="brand-dot"></span>
+        <strong>RedLibre · Puesto de Mando</strong>
+        <span id="orgBadge" class="org-pill org-pc">Protección Civil</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-amber" onclick="simulateIncomingAlert()">+ Simular SOS</button>
+        <button class="btn btn-sm btn-slate" onclick="logout()">Cambiar ente / Salir</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="notice" id="isolationNotice"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="alerts" onclick="switchTab('alerts')">Alertas SOS</button>
+        <button class="tab" data-tab="personnel" onclick="switchTab('personnel')">Personal Oficial (Aislado)</button>
+        <button class="tab" data-tab="blocked" onclick="switchTab('blocked')">IDs Bloqueados</button>
+        <button class="tab" data-tab="audit" onclick="switchTab('audit')">Auditoría</button>
+      </div>
+
+      <!-- TAB: ALERTAS SOS -->
+      <section id="tab-alerts">
+        <div class="stats">
+          <div class="stat"><div class="l">SOS activos</div><div class="v" id="cntActive" style="color:var(--red)">0</div></div>
+          <div class="stat"><div class="l">Atendidos</div><div class="v" id="cntAttended" style="color:var(--green)">0</div></div>
+          <div class="stat"><div class="l">Simulacros</div><div class="v" id="cntDrill" style="color:var(--amber)">0</div></div>
+          <div class="stat"><div class="l">Falsa alarma</div><div class="v" id="cntFalse" style="color:var(--muted)">0</div></div>
+        </div>
+
+        <div class="filters">
+          <select id="filterStatus" onchange="renderAlerts()">
+            <option value="ALL">Estado: Todos</option>
+            <option value="ACTIVE">Solo activos</option>
+            <option value="ATTENDED">Atendidos</option>
+            <option value="FALSE_ALARM">Falsa alarma</option>
+            <option value="DRILL">Solo simulacros</option>
+          </select>
+          <input id="filterQuery" placeholder="Buscar por ID (RL-...), nombre o descripción..." oninput="renderAlerts()" style="flex:1; min-width:210px;" />
+        </div>
+
+        <div id="alertsList"></div>
+      </section>
+
+      <!-- TAB: PERSONAL OFICIAL AISLADO -->
+      <section id="tab-personnel" class="hidden">
+        <div class="card">
+          <strong style="display:block; margin-bottom:10px;" id="addStaffTitle">Acreditar personal oficial</strong>
+          <div class="form-row">
+            <div>
+              <label for="stName">Nombre completo</label>
+              <input id="stName" placeholder="Ej: Sgto. Luis Martínez" />
+            </div>
+            <div>
+              <label for="stId">ID fijo de RedLibre</label>
+              <input id="stId" placeholder="Ej: RL-5820" />
+            </div>
+            <div>
+              <label for="stUnit">Cargo o unidad</label>
+              <input id="stUnit" placeholder="Ej: Unidad Rescate 2" />
+            </div>
+            <div>
+              <button class="btn btn-primary" style="margin-top:0;" onclick="addStaff()">Acreditar en mi cuerpo</button>
+            </div>
+          </div>
+          <div id="staffErr" class="err hidden"></div>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>ID Fijo</th>
+                <th>Cargo / Unidad</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="staffTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: IDS BLOQUEADOS -->
+      <section id="tab-blocked" class="hidden">
+        <div class="card">
+          <strong style="display:block; margin-bottom:10px;">Bloquear ID por falsas alarmas o abuso</strong>
+          <div class="form-row">
+            <div>
+              <label for="blkId">ID fijo a bloquear</label>
+              <input id="blkId" placeholder="Ej: RL-9901" />
+            </div>
+            <div style="grid-column: span 2;">
+              <label for="blkReason">Motivo</label>
+              <input id="blkReason" placeholder="Ej: 3 falsas alarmas reiteradas" />
+            </div>
+            <div>
+              <button class="btn btn-red" style="width:100%; padding:11px;" onclick="blockManualId()">Bloquear ID</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Bloqueado</th>
+                <th>Motivo</th>
+                <th>Registrado por</th>
+                <th>Fecha</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="blockedTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: AUDITORÍA -->
+      <section id="tab-audit" class="hidden">
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Operador</th>
+                <th>Acción</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="auditTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CFG = window.REDLIBRE_CONFIG || {};
+    const DEMO = CFG.DEMO_ACCOUNTS || {};
+    const ORGS = {
+      pc: { id: "pc", name: "Protección Civil", user: "pc", email: (DEMO.pc && DEMO.pc.email) || "pc@redlibre.demo", pass: (DEMO.pc && DEMO.pc.pass) || "pc2026", pillClass: "org-pc" },
+      bomberos: { id: "bomberos", name: "Cuerpo de Bomberos", user: "bomberos", email: (DEMO.bomberos && DEMO.bomberos.email) || "bomberos@redlibre.demo", pass: (DEMO.bomberos && DEMO.bomberos.pass) || "bomberos2026", pillClass: "org-bomberos" },
+      seguridad: { id: "seguridad", name: "Seguridad Ciudadana", user: "seguridad", email: (DEMO.seguridad && DEMO.seguridad.email) || "seguridad@redlibre.demo", pass: (DEMO.seguridad && DEMO.seguridad.pass) || "seguridad2026", pillClass: "org-seguridad" }
+    };
+    const LOCKED_ORG_KEY = new URLSearchParams(location.search).get("org");
+    const LOCKED_ORG = LOCKED_ORG_KEY && ORGS[LOCKED_ORG_KEY] ? ORGS[LOCKED_ORG_KEY] : null;
+
+    const STORAGE_KEY = "redlibre_panel_state_v1";
+    let currentOrg = null;
+
+    const DEFAULT_STATE = {
+      alerts: [
+        {
+          id: "SOS-1001",
+          senderId: "RL-4102",
+          senderName: "María Pérez",
+          text: "EMERGENCIA (Incendio): humo saliendo del piso 2, cerca de la plaza.",
+          lat: 10.6012, lon: -66.9328, hops: 2, isDrill: false, status: "ACTIVE",
+          handledBy: "", time: "09:14"
+        },
+        {
+          id: "SOS-1002",
+          senderId: "RL-7734",
+          senderName: "José Hernández",
+          text: "EMERGENCIA (Persona herida / emergencia médica): adulto mayor con caída.",
+          lat: 10.6041, lon: -66.9255, hops: 3, isDrill: false, status: "ACTIVE",
+          handledBy: "", time: "09:22"
+        },
+        {
+          id: "SOS-1003",
+          senderId: "RL-2208",
+          senderName: "Carlos Gómez",
+          text: "SIMULACRO / PRUEBA: verificación de enlace entre azoteas.",
+          lat: 10.5985, lon: -66.9410, hops: 1, isDrill: true, status: "ACTIVE",
+          handledBy: "", time: "09:05"
+        }
+      ],
+      personnel: [
+        { id: "p1", orgId: "pc", deviceId: "RL-1101", name: "Coord. Elena Díaz", unit: "Operaciones PC", active: true },
+        { id: "p2", orgId: "bomberos", deviceId: "RL-2202", name: "Tte. Luis Ramos", unit: "Estación Central", active: true },
+        { id: "p3", orgId: "seguridad", deviceId: "RL-3303", name: "Insp. Pedro Silva", unit: "Cuadrante 4", active: true }
+      ],
+      blocked: [],
+      audit: [
+        { orgId: "pc", actor: "Sistema", action: "INICIO", target: "Panel aislado listo (modo demostración local)", time: "09:00" }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    let state = loadState();
+
+    function nowTime() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    function addAudit(action, target) {
+      if (!currentOrg) return;
+      state.audit.unshift({
+        orgId: currentOrg.id,
+        actor: currentOrg.name,
+        action,
+        target,
+        time: nowTime()
+      });
+      if (state.audit.length > 80) state.audit.pop();
+      saveState();
+    }
+
+    function quickLogin(orgKey) {
+      const org = ORGS[orgKey];
+      document.getElementById("loginUser").value = org.user;
+      document.getElementById("loginPass").value = org.pass;
+      doLogin();
+    }
+
+    function doLogin() {
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value;
+      const err = document.getElementById("loginErr");
+      const pool = LOCKED_ORG ? [LOCKED_ORG] : Object.values(ORGS);
+      const found = pool.find(o => (o.user === u || o.email.toLowerCase() === u) && o.pass === p);
+      if (!found) {
+        err.textContent = LOCKED_ORG
+          ? `Correo o clave incorrectos para ${LOCKED_ORG.name}.`
+          : "Correo o clave incorrectos. Prueba: pc@redlibre.demo / bomberos@redlibre.demo / seguridad@redlibre.demo";
+        err.classList.remove("hidden");
+        return;
+      }
+      err.classList.add("hidden");
+      currentOrg = found;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      const badge = document.getElementById("orgBadge");
+      badge.textContent = found.name;
+      badge.className = "org-pill " + found.pillClass;
+
+      document.getElementById("isolationNotice").innerHTML =
+        `<strong>Aislamiento activo (${found.name}):</strong> solo puedes acreditar, editar o desactivar personal de <strong>${found.name}</strong>. No tienes permiso para asignar roles ni tocar personal de las demás instituciones. <em>(En producción real este mismo aislamiento se refuerza con Supabase RLS y <code>/api/bridge</code>.)</em>`;
+
+      document.getElementById("addStaffTitle").textContent = `Acreditar personal oficial de ${found.name}`;
+      switchTab("alerts");
+      renderAll();
+    }
+
+    function logout() {
+      currentOrg = null;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.tab === tabName);
+      });
+      ["alerts", "personnel", "blocked", "audit"].forEach(name => {
+        document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
+      });
+      renderAll();
+    }
+
+    function isIdBlocked(deviceId) {
+      return state.blocked.some(b => b.deviceId.toUpperCase() === String(deviceId).toUpperCase());
+    }
+
+    function renderAlerts() {
+      const fStatus = document.getElementById("filterStatus").value;
+      const q = document.getElementById("filterQuery").value.trim().toLowerCase();
+
+      document.getElementById("cntActive").textContent = state.alerts.filter(a => a.status === "ACTIVE" && !a.isDrill).length;
+      document.getElementById("cntAttended").textContent = state.alerts.filter(a => a.status === "ATTENDED").length;
+      document.getElementById("cntDrill").textContent = state.alerts.filter(a => a.isDrill).length;
+      document.getElementById("cntFalse").textContent = state.alerts.filter(a => a.status === "FALSE_ALARM").length;
+
+      const filtered = state.alerts.filter(a => {
+        if (fStatus === "ACTIVE" && (a.status !== "ACTIVE" || a.isDrill)) return false;
+        if (fStatus === "ATTENDED" && a.status !== "ATTENDED") return false;
+        if (fStatus === "FALSE_ALARM" && a.status !== "FALSE_ALARM") return false;
+        if (fStatus === "DRILL" && !a.isDrill) return false;
+        if (q) {
+          const hay = `${a.senderId} ${a.senderName} ${a.text}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const list = document.getElementById("alertsList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">No hay alertas para este filtro.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(a => {
+        const blk = isIdBlocked(a.senderId);
+        const cls = blk ? "blocked" : a.status === "ATTENDED" ? "attended" : a.status === "FALSE_ALARM" ? "false_alarm" : a.isDrill ? "drill" : "";
+        const statusLabel = blk ? " · ID BLOQUEADO" : a.status === "ATTENDED" ? " · ATENDIDA" : a.status === "FALSE_ALARM" ? " · FALSA ALARMA" : a.isDrill ? " · SIMULACRO" : " · ACTIVA";
+        const staffMatch = state.personnel.find(p => p.deviceId.toUpperCase() === a.senderId.toUpperCase() && p.active);
+        const roleText = staffMatch ? `Oficial acreditado (${ORGS[staffMatch.orgId].name})` : "Ciudadano";
+        const mapUrl = `https://maps.google.com/?q=${a.lat},${a.lon}`;
+        const handledText = a.handledBy ? ` · Gestionada por: ${a.handledBy}` : "";
+
+        return `
+          <div class="card alert-card ${cls}">
+            <div style="flex:1; min-width:240px;">
+              <div class="meta">${a.senderName} (${a.senderId}) · ${roleText} · ${a.time} · ${a.hops} salto(s)${statusLabel}${handledText}</div>
+              <div class="msg">${a.text}</div>
+              <div class="coords">GPS: ${a.lat.toFixed(4)}, ${a.lon.toFixed(4)} · <a href="${mapUrl}" target="_blank" rel="noopener">Abrir en mapa</a></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-sm btn-green" onclick="setAlertStatus('${a.id}','ATTENDED')">Atendida</button>
+              <button class="btn btn-sm btn-slate" onclick="setAlertStatus('${a.id}','FALSE_ALARM')">Falsa alarma</button>
+              ${!blk ? `<button class="btn btn-sm btn-red" onclick="blockFromAlert('${a.senderId}')">Bloquear ID</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function setAlertStatus(id, newStatus) {
+      const a = state.alerts.find(x => x.id === id);
+      if (!a) return;
+      a.status = newStatus;
+      a.handledBy = currentOrg.name;
+      addAudit(newStatus === "ATTENDED" ? "ATENDIDA" : "FALSA ALARMA", `${a.senderId} · ${a.senderName}`);
+      renderAlerts();
+    }
+
+    function blockFromAlert(deviceId) {
+      if (isIdBlocked(deviceId)) return;
+      state.blocked.unshift({
+        deviceId: deviceId.toUpperCase(),
+        reason: "Bloqueado desde alerta SOS por abuso / falsa alarma",
+        orgName: currentOrg.name,
+        time: nowTime()
+      });
+      addAudit("BLOQUEO ID", deviceId.toUpperCase());
+      renderAll();
+    }
+
+    function blockManualId() {
+      const id = document.getElementById("blkId").value.trim().toUpperCase();
+      const reason = document.getElementById("blkReason").value.trim() || "Falsa alarma reiterada";
+      if (!id) return;
+      if (!isIdBlocked(id)) {
+        state.blocked.unshift({ deviceId: id, reason, orgName: currentOrg.name, time: nowTime() });
+        addAudit("BLOQUEO ID", `${id} (${reason})`);
+      }
+      document.getElementById("blkId").value = "";
+      document.getElementById("blkReason").value = "";
+      renderAll();
+    }
+
+    function unblockId(deviceId) {
+      state.blocked = state.blocked.filter(b => b.deviceId !== deviceId);
+      addAudit("DESBLOQUEO ID", deviceId);
+      renderAll();
+    }
+
+    function addStaff() {
+      const name = document.getElementById("stName").value.trim();
+      const deviceId = document.getElementById("stId").value.trim().toUpperCase();
+      const unit = document.getElementById("stUnit").value.trim() || "Personal operativo";
+      const err = document.getElementById("staffErr");
+      if (!name || !deviceId) {
+        err.textContent = "Ingresa nombre e ID fijo (ej: RL-5820).";
+        err.classList.remove("hidden");
+        return;
+      }
+      const existing = state.personnel.find(p => p.deviceId.toUpperCase() === deviceId);
+      if (existing) {
+        err.textContent = existing.orgId === currentOrg.id
+          ? "Ese ID ya está registrado en tu institución."
+          : "Ese ID ya está acreditado en otro cuerpo y no puede ser modificado por ti.";
+        err.classList.remove("hidden");
+        return;
+      }
+      err.classList.add("hidden");
+      state.personnel.unshift({
+        id: "p-" + Date.now(),
+        orgId: currentOrg.id,
+        deviceId,
+        name,
+        unit,
+        active: true
+      });
+      addAudit("ACREDITAR PERSONAL", `${name} (${deviceId})`);
+      document.getElementById("stName").value = "";
+      document.getElementById("stId").value = "";
+      document.getElementById("stUnit").value = "";
+      renderAll();
+    }
+
+    function toggleStaff(id) {
+      const p = state.personnel.find(x => x.id === id && x.orgId === currentOrg.id);
+      if (!p) return;
+      p.active = !p.active;
+      addAudit(p.active ? "REACTIVAR PERSONAL" : "SUSPENDER PERSONAL", `${p.name} (${p.deviceId})`);
+      renderAll();
+    }
+
+    function renderPersonnel() {
+      // AISLAMIENTO ESTRICTO: solo muestra y gestiona personal del currentOrg.id
+      const own = state.personnel.filter(p => p.orgId === currentOrg.id);
+      const tb = document.getElementById("staffTable");
+      if (!own.length) {
+        tb.innerHTML = `<tr><td colspan="5" class="empty">Aún no hay personal acreditado en ${currentOrg.name}.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = own.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td><code>${p.deviceId}</code></td>
+          <td>${p.unit}</td>
+          <td><span class="badge ${p.active ? "badge-ok" : "badge-off"}">${p.active ? "Activo" : "Suspendido"}</span></td>
+          <td><button class="btn btn-sm ${p.active ? "btn-slate" : "btn-green"}" onclick="toggleStaff('${p.id}')">${p.active ? "Suspender" : "Reactivar"}</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderBlocked() {
+      const tb = document.getElementById("blockedTable");
+      if (!state.blocked.length) {
+        tb.innerHTML = `<tr><td colspan="5" class="empty">No hay IDs bloqueados.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = state.blocked.map(b => `
+        <tr>
+          <td><span class="badge badge-red">${b.deviceId}</span></td>
+          <td>${b.reason}</td>
+          <td>${b.orgName}</td>
+          <td>${b.time}</td>
+          <td><button class="btn btn-sm btn-slate" onclick="unblockId('${b.deviceId}')">Desbloquear</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAudit() {
+      // Cada ente ve su propia auditoría
+      const ownAudit = state.audit.filter(a => a.orgId === currentOrg.id);
+      const tb = document.getElementById("auditTable");
+      if (!ownAudit.length) {
+        tb.innerHTML = `<tr><td colspan="4" class="empty">Sin registros aún para ${currentOrg.name}.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = ownAudit.map(a => `
+        <tr>
+          <td>${a.time}</td>
+          <td>${a.actor}</td>
+          <td><strong>${a.action}</strong></td>
+          <td>${a.target}</td>
+        </tr>
+      `).join("");
+    }
+
+    function simulateIncomingAlert() {
+      const types = [
+        "EMERGENCIA (Incendio): fuego en vegetación cercana a viviendas.",
+        "EMERGENCIA (Deslave / inundación): agua entrando en planta baja.",
+        "EMERGENCIA (Persona herida / emergencia médica): se requiere ambulancia."
+      ];
+      const rid = "RL-" + (1000 + Math.floor(Math.random() * 8999));
+      state.alerts.unshift({
+        id: "SOS-" + Date.now(),
+        senderId: rid,
+        senderName: "Ciudadano Prueba",
+        text: types[Math.floor(Math.random() * types.length)],
+        lat: +(10.598 + Math.random() * 0.012).toFixed(4),
+        lon: +(-66.942 + Math.random() * 0.015).toFixed(4),
+        hops: Math.floor(Math.random() * 4) + 1,
+        isDrill: false,
+        status: "ACTIVE",
+        handledBy: "",
+        time: nowTime()
+      });
+      saveState();
+      renderAlerts();
+    }
+
+    function renderAll() {
+      if (!currentOrg) return;
+      renderAlerts();
+      renderPersonnel();
+      renderBlocked();
+      renderAudit();
+    }
+
+    if (LOCKED_ORG) {
+      document.title = `RedLibre · ${LOCKED_ORG.name}`;
+      const h1 = document.querySelector(".login-card h1");
+      if (h1) h1.textContent = `RedLibre · ${LOCKED_ORG.name}`;
+      const lu = document.getElementById("loginUser");
+      if (lu) lu.placeholder = LOCKED_ORG.email;
+      const ql = document.querySelector(".quick-logins");
+      if (ql) ql.innerHTML = `<p>Acceso directo (modo demostración):</p><button class="btn btn-sm btn-primary" style="margin-top:4px;" onclick="quickLogin('${LOCKED_ORG.id}')">Entrar como ${LOCKED_ORG.name}</button>`;
+    }
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
